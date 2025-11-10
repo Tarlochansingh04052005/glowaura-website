@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<div class="container" style="max-width:520px">
+  <h2>Create Account</h2>
+  <p class="muted">Join GlowAura for faster checkout and order tracking.</p>
+  <form method="post" class="card" style="display:flex;flex-direction:column;gap:12px">
+    <label>Name</label><input class="input" type="text" name="name" placeholder="Full name" required>
+    <label>Email</label><input class="input" type="email" name="email" placeholder="you@example.com" required>
+    <label>Password</label><input class="input" type="password" name="pwd" placeholder="Create a strong password" required minlength="6">
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <a href="{{ url_for('login') }}">Already have an account?</a>
+      <button class="btn btn-pink" type="submit">Sign up</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

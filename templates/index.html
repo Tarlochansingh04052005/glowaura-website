@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Welcome to GlowAura</div>
+    <h1>Discover your next obsession</h1>
+    <p class="muted">Shop by brand, explore new arrivals, and browse top categories at a glance.</p>
+    <div class="row" style="margin-top:14px">
+      <a href="{{ url_for('shop') }}" class="btn btn-pink">Browse All Products</a>
+      <a href="{{ url_for('cart') }}" class="btn btn-ghost">View Cart</a>
+    </div>
+  </div>
+</section>
+<h3 style="margin:8px 0">Shop by Brand</h3>
+<div class="card">
+  <div class="row" style="gap:8px;flex-wrap:wrap">
+    {% set brands = [] %}
+    {% for p in products %}{% if p.brand not in brands %}{% set _ = brands.append(p.brand) %}{% endif %}{% endfor %}
+    {% for b in brands[:10] %}<a class="btn btn-ghost" href="{{ url_for('shop') }}?brand={{ b|urlencode }}">{{ b }}</a>{% endfor %}
+  </div>
+</div>
+<h3 style="margin:8px 0">New Arrivals</h3>
+<div class="grid grid-4">
+  {% for p in (products|sort(attribute='id', reverse=True))[:8] %}
+  <div class="product"><img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%;height:180px;object-fit:cover"><div style="padding:12px"><div class="muted" style="font-size:12px">{{ p.brand }} • {{ p.category }}</div><div style="margin:6px 0;font-weight:700">{{ p.name }}</div><div class="row" style="justify-content:space-between"><div style="font-weight:800">₹{{ p.price }}</div><div><a class="btn btn-ghost" href="{{ url_for('product', id=p.id) }}">View</a><a class="btn btn-pink" href="{{ url_for('add', id=p.id) }}">Add</a></div></div></div></div>
+  {% endfor %}
+</div>
+<h3 style="margin:16px 0">Top Categories</h3>
+<div class="grid grid-4">
+  {% set cats = [] %}{% for p in products %}{% if p.category not in cats %}{% set _ = cats.append(p.category) %}{% endif %}{% endfor %}
+  {% for c in cats[:8] %}<div class="card"><div class="row" style="justify-content:space-between"><div style="font-weight:700">{{ c }}</div><a class="btn btn-pink" href="{{ url_for('shop') }}?category={{ c|urlencode }}">Shop</a></div></div>{% endfor %}
+</div>
+<h3 style="margin:16px 0">Bestsellers</h3>
+<div class="grid grid-4">
+  {% for p in (products|sort(attribute='price', reverse=True))[:8] %}
+  <div class="product"><img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%;height:180px;object-fit:cover"><div style="padding:12px"><div class="muted" style="font-size:12px">{{ p.brand }} • {{ p.category }}</div><div style="margin:6px 0;font-weight:700">{{ p.name }}</div><div class="row" style="justify-content:space-between"><div style="font-weight:800">₹{{ p.price }}</div><div><a class="btn btn-ghost" href="{{ url_for('product', id=p.id) }}">View</a><a class="btn btn-pink" href="{{ url_for('add', id=p.id) }}">Add</a></div></div></div></div>
+  {% endfor %}
+</div>
+<h3 style="margin:16px 0">Budget Finds (₹999 & below)</h3>
+<div class="grid grid-4">
+  {% for p in products if p.price <= 999 %}{% if loop.index0 < 8 %}
+  <div class="product"><img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%;height:180px;object-fit:cover"><div style="padding:12px"><div class="muted" style="font-size:12px">{{ p.brand }} • {{ p.category }}</div><div style="margin:6px 0;font-weight:700">{{ p.name }}</div><div class="row" style="justify-content:space-between"><div style="font-weight:800">₹{{ p.price }}</div><a class="btn btn-pink" href="{{ url_for('add', id=p.id) }}">Add</a></div></div></div></div>
+  {% endif %}{% endfor %}
+</div>
+<h3 style="margin:16px 0">Staff Picks</h3>
+{% set n = products|length %}{% set step = (n // 8) + 1 %}
+<div class="grid grid-4">
+  {% for p in (products|sort(attribute='name'))[::step][:8] %}
+  <div class="product"><img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%;height:180px;object-fit:cover"><div style="padding:12px"><div class="muted" style="font-size:12px">{{ p.brand }} • {{ p.category }}</div><div style="margin:6px 0;font-weight:700">{{ p.name }}</div><div class="row" style="justify-content:space-between"><div style="font-weight:800">₹{{ p.price }}</div><a class="btn btn-pink" href="{{ url_for('add', id=p.id) }}">Add</a></div></div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

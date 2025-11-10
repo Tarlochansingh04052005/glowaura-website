@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>www.glowaura.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="nav">
+    <div class="container row" style="justify-content:space-between">
+      <div class="row">
+        <a class="brand" href="/">www.glowaura.com</a>
+        <a href="/shop">Shop</a>
+      </div>
+      <div class="row">
+        {% if session.get('user_id') %}
+          <span class="muted">Hi, {{ user_name }}</span>
+          {% if session.get('role') == 'admin' %}<a class="btn btn-ghost" href="{{ url_for('admin_home') }}">Admin</a><a class="btn btn-ghost" href="{{ url_for('admin_orders') }}">Admin Orders</a>{% endif %}
+          <a class="btn btn-ghost" href="{{ url_for('orders') }}">Orders</a>
+          <a class="btn btn-ghost" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a class="btn btn-ghost" href="{{ url_for('login') }}">Login</a>
+          <a class="btn btn-ghost" href="{{ url_for('register') }}">Register</a>
+        {% endif %}
+        <a class="btn btn-pink" href="{{ url_for('cart') }}">Cart</a>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat,msg in messages %}<div class="card">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    {% block body %}{% endblock %}
+    <div class="footer">© 2025 GlowAura • Luxury beauty, delivered</div>
+  </div>
+</body>
+</html>

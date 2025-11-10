@@ -1,0 +1,133 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="kicker">Admin • Business</div>
+    <h1>Admin Dashboard</h1>
+    <p class="muted">Sales performance, inventory, and quick insights.</p>
+  </div>
+</section>
+<div class="grid grid-4" style="margin:16px 0">
+  <div class="card"><div class="muted">Total Revenue</div><div class="kpi">₹{{ revenue }}</div></div>
+  <div class="card"><div class="muted">Orders</div><div class="kpi">{{ orders_count }}</div></div>
+  <div class="card"><div class="muted">Units Sold</div><div class="kpi">{{ units_sold }}</div></div>
+  <div class="card"><div class="muted">Avg. Order Value</div><div class="kpi">₹{{ avg_order }}</div></div>
+</div>
+<div class="grid grid-4" style="margin:16px 0">
+  <div class="card"><div class="muted">Profit (est.)</div><div class="kpi">₹{{ profit }}</div></div>
+</div>
+
+<!-- Admin quick product portal -->
+<div class="card" style="margin:12px 0;">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div class="kicker">Admin Tools</div>
+      <div class="muted" style="margin-top:6px">Quick add products, or open full product manager.</div>
+    </div>
+    <div class="row">
+      <a class="btn btn-ghost" href="{{ url_for('admin_products') }}">Open Product Manager</a>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('admin_products_quick_add') }}" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <input class="input" name="name" placeholder="Product name (required)" required style="flex:1;min-width:160px">
+    <input class="input" name="brand" placeholder="Brand" style="width:140px">
+    <input class="input" name="category" placeholder="Category" style="width:140px">
+    <input class="input" name="price" placeholder="Price" type="number" min="0" style="width:120px">
+    <input class="input" name="stock" placeholder="Stock" type="number" min="0" style="width:100px">
+    <button class="btn btn-pink" type="submit">+ Quick Add</button>
+  </form>
+</div>
+</div>
+<h3 style="margin:16px 0">Overview</h3>
+<div class="grid-charts" style="margin:16px 0">
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">1</div><div class="chart-title">Revenue by Category</div></div>
+    <canvas id="revChart" height="80"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">2</div><div class="chart-title">Sales — Last 30 days</div></div>
+    <canvas id="salesChart" height="80"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">3</div><div class="chart-title">Revenue by Brand</div></div>
+    <canvas id="brandChart" height="80"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">4</div><div class="chart-title">Units Sold by Category</div></div>
+    <canvas id="unitsChart" height="80"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">5</div><div class="chart-title">Orders per Day</div></div>
+    <canvas id="ordersChart" height="80"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">6</div><div class="chart-title">Category Mix</div></div>
+    <canvas id="catPie" height="80"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">7</div><div class="chart-title">Top 10 Products</div></div>
+    <canvas id="topProducts" height="120"></canvas>
+  </div>
+  <div class="card compact">
+    <div class="chart-head"><div class="chart-badge">8</div><div class="chart-title">Revenue by Weekday</div></div>
+    <canvas id="weekday" height="80"></canvas>
+  </div>
+</div>
+
+<h3 style="margin:16px 0">Recent Orders</h3>
+<div class="card">
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:12px">
+    <div class="muted">Order #</div><div class="muted">Amount</div><div class="muted">Items</div><div class="muted">Date</div>
+    {% for r in recent_orders %}<div>#{{ r.id }}</div><div>₹{{ r.amount }}</div><div>{{ r.items }}</div><div>{{ r.date }}</div>{% endfor %}
+  </div>
+</div>
+
+<div class="row" style="margin:18px 0; gap:10px">
+  <form method="post" action="{{ url_for('admin_clear_orders') }}" onsubmit="return confirm('Delete ALL orders permanently?')">
+    <button class="btn btn-ghost" type="submit">🗑️ Clear Orders</button>
+  </form>
+  <form method="post" action="{{ url_for('admin_regen_images') }}" onsubmit="return confirm('Regenerate images for ALL products?')">
+    <button class="btn btn-ghost" type="submit">🎨 Regenerate Product Images</button>
+  </form>
+    <form method="post" action="{{ url_for('admin_import_real_images') }}" onsubmit="return confirm('Import real photos from static/real_images and map to products?')">
+      <button class="btn btn-ghost" type="submit">🖼️ Import Real Photos</button>
+    </form>
+  <a class="btn btn-pink" href="{{ url_for('admin_export_orders_csv') }}">⬇️ Export Orders CSV</a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const ctx = document.getElementById('revChart').getContext('2d');
+  const data = { labels: {{ rev_by_cat | map(attribute='category') | list | tojson }}, datasets: [{ label:'Revenue (₹)', data: {{ rev_by_cat | map(attribute='revenue') | list | tojson }} }] };
+  new Chart(ctx, {type:'bar', data, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+
+  const ctx2 = document.getElementById('salesChart').getContext('2d');
+  const ds = {{ sales_series | tojson }};
+  new Chart(ctx2, {type:'line', data:{labels: ds.map(i=>i.day), datasets:[{label:'Revenue', data: ds.map(i=>i.revenue)}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+
+  const ctxB = document.getElementById('brandChart').getContext('2d');
+  const byBrand = {{ rev_by_brand | tojson }};
+  new Chart(ctxB, {type:'bar', data:{labels: byBrand.map(i=>i.brand), datasets:[{label:'Revenue (₹)', data: byBrand.map(i=>i.revenue)}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+
+  const ctxU = document.getElementById('unitsChart').getContext('2d');
+  const unitsByCat = {{ units_by_cat | tojson }};
+  new Chart(ctxU, {type:'bar', data:{labels: unitsByCat.map(i=>i.category), datasets:[{label:'Units', data: unitsByCat.map(i=>i.units)}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{stepSize:1}}}}});
+
+  const ctxO = document.getElementById('ordersChart').getContext('2d');
+  const ordersSeries = {{ orders_series | tojson }};
+  new Chart(ctxO, {type:'line', data:{labels: ordersSeries.map(i=>i.day), datasets:[{label:'Orders', data: ordersSeries.map(i=>i.count)}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{stepSize:1}}}}});
+
+  // Category share
+  const catCtx = document.getElementById('catPie').getContext('2d');
+  new Chart(catCtx, {type:'doughnut', data:{labels: {{ rev_by_cat | map(attribute='category') | list | tojson }}, datasets:[{label:'Revenue', data: {{ rev_by_cat | map(attribute='revenue') | list | tojson }} }]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}}});
+
+  // Top products
+  const topCtx = document.getElementById('topProducts').getContext('2d');
+  const tops = {{ top_products | tojson }};
+  new Chart(topCtx, {type:'bar', data:{labels: tops.map(t=>t.name), datasets:[{label:'Revenue (₹)', data: tops.map(t=>t.revenue)}]}, options:{responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}}}});
+
+  // Weekday revenue
+  const wdCtx = document.getElementById('weekday').getContext('2d');
+  new Chart(wdCtx, {type:'line', data:{labels: {{ weekday_labels | tojson }}, datasets:[{label:'Revenue', data: {{ weekday_rev | tojson }} }]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}});
+});
+</script>
+{% endblock %}

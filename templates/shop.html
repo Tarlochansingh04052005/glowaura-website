@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero"><div class="hero-inner"><div class="kicker">New • Curated Beauty</div><h1>Shop Products</h1><p class="muted">Discover premium Indian favourites and global icons — makeup, skincare, haircare, fragrance and more.</p></div></section>
+<div class="card" style="margin:16px 0">
+  <form method="get" class="row" style="gap:8px">
+    <input class="input" type="text" name="q" placeholder="Search by name or brand" value="{{ q or '' }}">
+    <select name="category" class="input" style="max-width:220px">
+      <option value="">All categories</option>
+      {% for c in cats %}<option value="{{ c }}" {% if active_cat==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="brand" class="input" style="max-width:220px">
+      <option value="">All brands</option>
+      {% for b in brands %}<option value="{{ b }}" {% if active_brand==b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-pink" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{{ url_for('shop') }}">Reset</a>
+  </form>
+</div>
+<div class="grid grid-4">
+  {% for p in products %}
+  <div class="product">
+    <img src="{{ p.image_url or '/static/images/placeholder.png' }}" alt="{{ p.name }}" style="width:100%;height:180px;object-fit:cover">
+    <div style="padding:12px">
+      <div class="muted" style="font-size:12px">{{ p.brand }} • {{ p.category }}</div>
+      <div style="margin:6px 0;font-weight:700">{{ p.name }}</div>
+      <div class="row" style="justify-content:space-between"><div style="font-weight:800">₹{{ p.price }}</div><div><a class="btn btn-ghost" href="{{ url_for('product', id=p.id) }}">View</a><a class="btn btn-pink" href="{{ url_for('add', id=p.id) }}">Add</a></div></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

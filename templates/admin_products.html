@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block body %}
+<section class="hero"><div class="hero-inner"><div class="kicker">Admin • Catalog</div><h1>Manage Products</h1><p class="muted">Create, edit, and remove products. Upload photos and update inventory.</p></div></section>
+<div class="card" style="margin:16px 0">
+  <form method="get" class="row" style="gap:8px">
+    <input class="input" type="text" name="q" placeholder="Search name, brand, category" value="{{ q or '' }}">
+    <button class="btn btn-pink">Search</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin_products_new') }}">+ New Product</a>
+    <a class="btn btn-ghost" href="{{ url_for('admin_home') }}">Back to Admin Dashboard</a>
+  </form>
+</div>
+<div class="grid grid-4">
+{% for p in products %}
+  <div class="product">
+    <img src="{{ p.image_url or '/static/images/placeholder.png' }}" alt="{{ p.name }}" style="width:100%;height:160px;object-fit:cover">
+    <div style="padding:12px">
+      <div class="muted" style="font-size:12px">{{ p.brand }} • {{ p.category }}</div>
+      <div style="margin:6px 0;font-weight:700">{{ p.name }}</div>
+      <div class="row" style="justify-content:space-between"><div>₹{{ p.price }}</div><div class="muted">Stock: {{ p.stock }}</div></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <a class="btn btn-ghost" href="{{ url_for('admin_products_edit', pid=p.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('admin_products_delete', pid=p.id) }}" onsubmit="return confirm('Delete this product?')">
+          <button class="btn btn-pink" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% else %}<div class="card">No products found.</div>{% endfor %}
+</div>
+{% endblock %}

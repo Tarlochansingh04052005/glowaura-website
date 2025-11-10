@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+env/
+venv/
+venv\
+ENV/
+env.bak/
+\.env
+
+# Database files
+*.db
+
+# IDE and OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

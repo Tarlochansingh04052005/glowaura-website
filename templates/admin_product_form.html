@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block body %}
+<div class="container" style="max-width:720px">
+  <h2>{{ 'New Product' if mode=='new' else 'Edit Product' }}</h2>
+  <form method="post" enctype="multipart/form-data" class="card" style="display:flex;flex-direction:column;gap:12px">
+    <label>Name</label><input class="input" type="text" name="name" value="{{ product.name if product else '' }}" required>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+      <div><label>Brand</label><input class="input" type="text" name="brand" value="{{ product.brand if product else '' }}"></div>
+      <div><label>Category</label><input class="input" type="text" name="category" value="{{ product.category if product else '' }}"></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+      <div><label>Price (₹)</label><input class="input" type="number" min="0" step="1" name="price" value="{{ product.price if product else 0 }}"></div>
+      <div><label>Stock</label><input class="input" type="number" min="0" step="1" name="stock" value="{{ product.stock if product else 0 }}"></div>
+    </div>
+    <label>Description</label><textarea class="input" name="description" rows="5">{{ product.description if product else '' }}</textarea>
+    <label>Photo (png/jpg/webp)</label><input class="input" type="file" name="image" accept=".png,.jpg,.jpeg,.webp">
+    {% if product and product.image_url %}
+      <div class="card"><div class="muted">Current Photo</div><img src="{{ product.image_url }}" alt="" style="width:100%;height:200px;object-fit:cover;border-radius:8px;margin-top:6px"></div>
+    {% endif %}
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <a class="btn btn-ghost" href="{{ url_for('admin_products') }}">Cancel</a>
+      <button class="btn btn-pink" type="submit">{{ 'Create' if mode=='new' else 'Save changes' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

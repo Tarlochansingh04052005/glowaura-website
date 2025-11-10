@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h2>Your Orders</h2>
+<div class="grid">
+  {% for row in orders %}
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>#{{ row.order.id }} — ₹{{ row.order.total_amount }}</div>
+      <div class="muted">{{ row.order.order_date.strftime('%Y-%m-%d %H:%M') }}</div>
+    </div>
+    <div class="muted" style="margin:6px 0">Delivery status: <b>{{ row.ship_status|capitalize }}</b></div>
+  </div>
+  {% else %}<div class="card">No orders yet.</div>{% endfor %}
+</div>
+{% endblock %}

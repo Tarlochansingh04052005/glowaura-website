@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block body %}
+<h2>Your Cart</h2>
+{% if items %}
+  <div class="card">
+  {% for it in items %}
+    <div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);padding:8px 0">
+      <div>{{ it.product.name }} <span class="muted">× {{ it.qty }}</span></div>
+      <div>₹{{ it.line_total }}</div>
+    </div>
+  {% endfor %}
+    <div class="row" style="justify-content:space-between;font-weight:800">
+      <div>Total</div><div>₹{{ total }}</div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <a class="btn btn-ghost" href="{{ url_for('shop') }}">Continue shopping</a>
+    <a class="btn btn-pink" href="{{ url_for('checkout') }}">Pay (Simulated UPI)</a>
+  </div>
+{% else %}
+  <div class="card">Your cart is empty. <a href="{{ url_for('shop') }}">Shop best-sellers</a></div>
+{% endif %}
+{% endblock %}

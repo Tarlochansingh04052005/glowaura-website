@@ -1,0 +1,51 @@
+:root{--bg:#0f0f12;--panel:#17171b;--ink:#e7e7ea;--muted:#a2a2aa;--pink:#ff2e86;--pink-soft:#ff7ab6}
+*{box-sizing:border-box} body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0}
+a{color:var(--pink);text-decoration:none} a:hover{opacity:.9}
+.nav{position:sticky;top:0;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.06)}
+.container{max-width:1100px;margin:0 auto;padding:18px 22px}
+.brand{color:var(--pink);font-weight:800;letter-spacing:.5px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.input{width:420px;max-width:100%;padding:10px 12px;border-radius:10px;background:#131317;color:var(--ink);border:1px solid rgba(255,255,255,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer}
+.btn-pink{background:var(--pink);color:#fff}.btn-ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.12)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-bottom:12px}
+.grid{display:grid;gap:16px}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.product{background:#121217;border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden;transition:.18s}
+.product:hover{transform:translateY(-3px)}
+.kicker{color:var(--pink-soft);font-weight:800;font-size:12px;letter-spacing:.3px}
+.hero .hero-inner{padding:20px 0}
+.footer{opacity:.6;margin:24px 0;font-size:12px}
+.kpi{font-size:28px;font-weight:800;margin-top:8px}
+
+.card.compact{padding:10px;margin-bottom:10px;border-radius:12px}
+.grid-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card .kicker{font-size:11px}
+/* Chart header and numbered badge */
+.chart-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.chart-badge{background:var(--pink);color:#fff;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.chart-title{font-size:12px;font-weight:800;color:var(--pink-soft)}
+/* Ensure uniform chart card size and canvas sizing */
+.card.compact{width:600px;height:400px;max-width:100%;box-sizing:border-box}
+.card.compact canvas{width:100% !important;height:calc(100% - 40px) !important;display:block}
+/* Responsive breakpoints for tablets and phones */
+@media (max-width: 800px) {
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-charts{grid-template-columns:repeat(1,1fr)}
+  .card.compact{height:360px}
+  .card.compact canvas{height:calc(100% - 44px) !important}
+  .input{width:100%}
+  .container{padding:12px}
+  .kpi{font-size:22px}
+}
+
+@media (max-width: 480px) {
+  .grid-4{grid-template-columns:repeat(1,1fr)}
+  .grid-charts{grid-template-columns:repeat(1,1fr)}
+  .card.compact{height:300px;padding:8px}
+  .card.compact canvas{height:calc(100% - 40px) !important}
+  .hero .hero-inner{padding:12px 0}
+  .product img{height:120px !important}
+  .brand{font-size:16px}
+  .nav .container{padding:10px}
+  .row{gap:8px}
+}
